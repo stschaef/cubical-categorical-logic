@@ -156,3 +156,37 @@ module _ (M : MonoidalCategory ℓC ℓC') where
   η⟨⊗⟩ x y = sym (⋆InvLMove (invIso (NatIsoAt M.α _))
     (ρ⟨⊗⟩ (M ^co)))
 
+
+module _ (M : MonoidalCategory ℓC ℓC') where
+  private
+    module M = MonoidalCategory M
+
+  ⊗-seq : ∀ {x x' x'' y y' y''}
+    (f : M.C [ x , x' ]) (f' : M.C [ x' , x'' ])
+    (g : M.C [ y , y' ]) (g' : M.C [ y' , y'' ])
+    → (f M.⋆ f') M.⊗ₕ (g M.⋆ g') ≡ (f M.⊗ₕ g) M.⋆ (f' M.⊗ₕ g')
+  ⊗-seq f f' g g' = M.─⊗─ .F-seq (f , g) (f' , g')
+
+  ⊗id-seq : ∀ {x x' x'' y} (f : M.C [ x , x' ]) (f' : M.C [ x' , x'' ])
+    → (f M.⋆ f') M.⊗ₕ M.id {y} ≡ (f M.⊗ₕ M.id) M.⋆ (f' M.⊗ₕ M.id)
+  ⊗id-seq f f' =
+    cong ((f M.⋆ f') M.⊗ₕ_) (sym (M.⋆IdL M.id)) ∙ ⊗-seq f f' M.id M.id
+
+  id⊗-seq : ∀ {x y y' y''} (g : M.C [ y , y' ]) (g' : M.C [ y' , y'' ])
+    → M.id {x} M.⊗ₕ (g M.⋆ g') ≡ (M.id M.⊗ₕ g) M.⋆ (M.id M.⊗ₕ g')
+  id⊗-seq g g' =
+    cong (M._⊗ₕ (g M.⋆ g')) (sym (M.⋆IdL M.id)) ∙ ⊗-seq M.id M.id g g'
+
+  ⊗-mix : ∀ {x x' y y'} (f : M.C [ x , x' ]) (g : M.C [ y , y' ])
+    → f M.⊗ₕ g ≡ (f M.⊗ₕ M.id) M.⋆ (M.id M.⊗ₕ g)
+  ⊗-mix f g =
+    cong₂ M._⊗ₕ_ (sym (M.⋆IdR f)) (sym (M.⋆IdL g)) ∙ ⊗-seq f M.id M.id g
+
+  ⊗-mix' : ∀ {x x' y y'} (f : M.C [ x , x' ]) (g : M.C [ y , y' ])
+    → f M.⊗ₕ g ≡ (M.id M.⊗ₕ g) M.⋆ (f M.⊗ₕ M.id)
+  ⊗-mix' f g =
+    cong₂ M._⊗ₕ_ (sym (M.⋆IdL f)) (sym (M.⋆IdR g)) ∙ ⊗-seq M.id f g M.id
+
+  ⊗-interchange : ∀ {x x' y y'} (f : M.C [ x , x' ]) (g : M.C [ y , y' ])
+    → (f M.⊗ₕ M.id) M.⋆ (M.id M.⊗ₕ g) ≡ (M.id M.⊗ₕ g) M.⋆ (f M.⊗ₕ M.id)
+  ⊗-interchange f g = sym (⊗-mix f g) ∙ ⊗-mix' f g
